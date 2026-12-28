@@ -1,0 +1,16 @@
+<?php
+
+use App\Http\Controllers\Api\V1\SystemController;
+use Illuminate\Support\Facades\Route;
+
+// Endpoint pengujian API versi 1
+Route::get('/test', function () {
+    return response()->json([
+        'message' => 'RIDEON API v1 is running',
+        'version' => 'v1',
+    ]);
+})->name('test');
+
+// Endpoint pemeriksaan kondisi layanan backend
+Route::get('/health', [SystemController::class, 'health'])
+    ->name('health');

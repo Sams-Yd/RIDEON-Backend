@@ -9,23 +9,23 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    // Mengaktifkan autentikasi menggunakan token API
+    // Trait autentikasi API, factory dan notifikasi
     use HasApiTokens, HasFactory, Notifiable;
 
-    // Field yang dapat diisi melalui aplikasi
+    // Atribut yang dapat diisi secara massal
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
 
-    // Menyembunyikan data sensitif dari response API
+    // Atribut yang disembunyikan dari response
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    // Mengatur tipe data atribut pengguna
+    // Konversi tipe data atribut
     protected function casts(): array
     {
         return [
