@@ -1,8 +1,8 @@
 # RIDEON — API Contract v1
-**Revisi dokumen:** 1.0.0-local | **Tanggal:** 29 Desember 2026 | **API:** v1 | **Status:** Implementasi lokal lengkap; deployment dan integrasi FE belum selesai
+**Revisi dokumen:** 1.0.0-production | **Tanggal:** 29 Desember 2026 | **API:** v1 | **Status:** Backend production online; frontend integration pending
 
 ## 1. Status dan cara penggunaan
-Stack: Laravel 12, MySQL, Laravel Sanctum, Flutter/Dio. Dokumen ini menyelaraskan kontrak dengan implementasi lokal hingga Paket 6.2. Hasil dilaporkan pengembang backend: 75 automated tests dan 534 assertions, 35/35 operasi v1, 87/87 PHP syntax, 16/16 MySQL runtime smoke tests. Deployment dan integrasi FE aktual masih PLANNED.
+Stack: Laravel 12, MySQL, Laravel Sanctum, Flutter/Dio. Dokumen ini menyelaraskan kontrak dengan implementasi lokal hingga Paket 6.2. Hasil dilaporkan pengembang backend: 75 automated tests dan 534 assertions, 35/35 operasi v1, 87/87 PHP syntax, 16/16 MySQL runtime smoke tests. Deployment Railway berhasil dengan 20/20 production smoke tests. Integrasi FE aktual masih pending.
 
 | Label | Arti |
 |---|---|
@@ -14,11 +14,11 @@ Fondasi arsitektur yang sudah dikonfirmasi: API versioning, Sanctum foundation, 
 
 - Postman lokal: `http://127.0.0.1:8000/api/v1`.
 - Android Emulator: `http://10.0.2.2:8000/api/v1` (server lokal berjalan dan dapat diakses emulator).
-- Production (PLANNED): domain HTTPS ditetapkan setelah deployment; Railway/MySQL adalah rencana awal, bukan layanan yang sudah terverifikasi. Jangan menggunakan URL contoh sebagai domain sungguhan.
+- Production (ONLINE): https://rideon-backend-production.up.railway.app/api/v1
 - Header `Accept: application/json`; request dengan body JSON: `Content-Type: application/json`.
 - Untuk endpoint bisnis private: `Authorization: Bearer <token>`. Token Sanctum personal access token, bukan JWT; simpan dengan Flutter Secure Storage, jangan log atau commit.
 - `GET /api/v1/test` dan `GET /api/v1/health` bersifat public. `GET /up` adalah health check Laravel di luar prefix v1 dan bukan bagian dari envelope kontrak v1.
-- OpenAPI, Postman Collection, environment dan Database Schema paket ini menggunakan revisi 1.0.0-local. Production URL masih kosong; contoh response sintetis bukan capture server.
+- OpenAPI, Postman Collection, environment dan Database Schema paket ini menggunakan revisi 1.0.0-production. Production URL sudah tersedia; contoh response sintetis bukan capture server.
 - Gunakan contoh untuk memahami kontrak; status implementasi tidak berarti hasil end-to-end FE sudah diverifikasi. Semua token/password contoh adalah placeholder; jangan memasukkan secret asli ke dokumen, Postman export atau repository.
 
 ### 1.1 Baseline pengujian arsitektur
@@ -241,7 +241,7 @@ Semua path pada tabel modul relatif terhadap base URL /api/v1. Total 35 operasi 
 | GET | `/reports` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ## 5. Detail request dan response
-Contoh bisnis berikut sintetis. Skema lengkap terdapat di OpenAPI revisi 1.0.0-local. Contoh /test dan /health mengikuti respons lokal yang telah dikonfirmasi.
+Contoh bisnis berikut sintetis. Skema lengkap terdapat di OpenAPI revisi 1.0.0-production. Contoh /test dan /health mengikuti respons lokal yang telah dikonfirmasi.
 
 ### GET /test — API Version Test [IMPLEMENTED LOCAL]
 Response 200:
@@ -1097,7 +1097,7 @@ Aturan berikut diimplementasikan dan diuji secara lokal.
 - Notification settings: disimpan per user, service_reminder_enabled default true, remind_before_days default 7. Tema Flutter disimpan lokal.
 
 ## 7. Keputusan implementasi dan koordinasi FE/BE (OPEN)
-Kontrak mempertahankan nominal string desimal, category_id, /service-reminders dan /reports?period=..., PATCH /profile. Perubahan yang perlu dikonfirmasi FE: batas rentang dashboard dan laporan custom maksimal 366 hari inklusif (422 bila lebih), pengamanan riwayat/duplicate complete, kebijakan PUT field opsional, token 30 hari dan throttle 5/menit. Kendaraan utama dan sinkronisasi offline belum dilaksanakan; backend menjadi sumber data transaksi. URL production, CORS production dan integrasi aktual masih OPEN/PLANNED. Nominal recent_transactions dapat memiliki hingga 14 digit sebelum desimal untuk total income. Jangan menganggap revisi ini sebagai persetujuan FE.
+Kontrak mempertahankan nominal string desimal, category_id, /service-reminders dan /reports?period=..., PATCH /profile. Perubahan yang perlu dikonfirmasi FE: batas rentang dashboard dan laporan custom maksimal 366 hari inklusif (422 bila lebih), pengamanan riwayat/duplicate complete, kebijakan PUT field opsional, token 30 hari dan throttle 5/menit. Kendaraan utama dan sinkronisasi offline belum dilaksanakan; backend menjadi sumber data transaksi. URL production tersedia. CORS web production dan integrasi aktual FE masih pending. Nominal recent_transactions dapat memiliki hingga 14 digit sebelum desimal untuk total income. Jangan menganggap revisi ini sebagai persetujuan FE.
 
 ## 8. Riwayat revisi dan tindak lanjut
 
@@ -1108,4 +1108,36 @@ Kontrak mempertahankan nominal string desimal, category_id, /service-reminders d
 
 | 1.0.0-local | 29 Desember 2026 | 35/35 operasi v1 diimplementasikan; 75/75 automated tests (534 assertions), syntax 87/87, Pint PASS, 16/16 MySQL runtime smoke tests, rollback PASS. |
 
-Production deployment, HTTPS, konfigurasi origin production, pengujian jaringan dan integrasi FE aktual masih PLANNED. MySQL runtime menggunakan HTTP Kernel Laravel, bukan koneksi jaringan eksternal. Kategori default 6/6 dan tabel domain 9/9 telah diverifikasi. Hasil pengujian dilaporkan pengembang BE; contoh dalam dokumen dan Postman tetap sintetis.
+Production deployment, HTTPS dan 20/20 smoke tests berhasil. Konfigurasi origin web production dan integrasi FE aktual masih pending. MySQL runtime menggunakan HTTP Kernel Laravel, bukan koneksi jaringan eksternal. Kategori default 6/6 dan tabel domain 9/9 telah diverifikasi. Hasil pengujian dilaporkan pengembang BE; contoh dalam dokumen dan Postman tetap sintetis.
+
+## 9. Production Deployment Verification
+
+- Documentation revision: 1.0.0-production
+- Deployment date: 29 Desember 2026
+- Hosting: Railway
+- PHP: 8.3.38
+- Production API: https://rideon-backend-production.up.railway.app/api/v1
+- System health: https://rideon-backend-production.up.railway.app/api/v1/health
+- Public HTTPS: PASS
+- Production smoke testing: 20/20 PASS
+- Automated local testing: 75/75 PASS
+- Assertions lokal: 534
+- Production test failures: 0
+- Expense category seeder: 6/6 PASS
+- Authentication dan token revocation: PASS
+- Dashboard dan laporan harian, mingguan, bulanan: PASS
+- Currency calculation: PASS
+- Frontend integration: PENDING
+- Primary vehicle: PENDING JOINT APPROVAL
+
+Sebanyak 35 operasi API telah diimplementasikan dan diuji lokal.
+Production smoke test mencakup 20 skenario utama, bukan pengujian
+production menyeluruh setiap operasi CRUD.
+
+Backend mendukung beberapa kendaraan, tetapi primary vehicle,
+offline write dan migrasi data dummy belum menjadi implementasi v1.
+
+Notifikasi aktual pada perangkat dan CORS browser production
+masih memerlukan verifikasi integrasi.
+
+Hosting bergantung pada ketersediaan layanan dan kuota Railway.

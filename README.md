@@ -299,3 +299,42 @@ This project is currently developed for academic purposes.
 Made with ❤️ by RIDEON Development Team
 
 </div>
+
+## Production Deployment
+
+RIDEON Backend is deployed on Railway and ready for frontend integration.
+
+| Information | Value |
+|---|---|
+| API Version | v1 |
+| Documentation Revision | 1.0.0-production |
+| Production URL | https://rideon-backend-production.up.railway.app/api/v1 |
+| Hosting | Railway |
+| PHP Production | 8.3.38 |
+| Framework | Laravel 12 |
+| Database | MySQL |
+| Authentication | Laravel Sanctum |
+| Local Automated Tests | 75/75 PASS |
+| Production Smoke Tests | 20/20 PASS |
+| Frontend Integration | Pending |
+
+### Production Endpoints
+
+- API Base URL: https://rideon-backend-production.up.railway.app/api/v1
+- System Health Check: https://rideon-backend-production.up.railway.app/api/v1/health
+- Laravel Health Check: https://rideon-backend-production.up.railway.app/up
+
+### API Documentation
+
+- [API Contract](docs/API_CONTRACT.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [OpenAPI Specification](docs/openapi.yaml)
+- [Postman Collection](docs/postman/RIDEON.postman_collection.json)
+- [Local Environment](docs/postman/RIDEON_Local.postman_environment.json)
+- [Production Environment](docs/postman/RIDEON_Production.postman_environment.json)
+
+Production credentials and tokens are not included in the repository.
+Use dedicated development accounts for integration testing.
+
+Primary vehicle and offline write are not implemented in the current API.
+Frontend integration and device notification testing remain pending.
