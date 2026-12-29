@@ -1,7 +1,7 @@
 # RIDEON — Database Schema
-**Revisi dokumen:** 1.0.0-local | **Tanggal:** 29 Desember 2026 | **MySQL / Laravel 12 | API v1**
+**Revisi dokumen:** 1.0.0-production | **Tanggal:** 29 Desember 2026 | **MySQL / Laravel 12 | API v1**
 
-Dokumen ini menyelaraskan schema dengan API Contract revisi 1.0.0-local dan hasil migration, verifikasi metadata serta MySQL runtime yang dilaporkan BE. Database lokal: `rideon_db`. Referensi struktur berdasarkan migration yang dilaporkan, bukan inspeksi langsung database oleh penyusun dokumen.
+Dokumen ini menyelaraskan schema dengan API Contract revisi 1.0.0-production dan hasil migration, verifikasi metadata serta MySQL runtime yang dilaporkan BE. Database lokal: `rideon_db`. Referensi struktur berdasarkan migration yang dilaporkan, bukan inspeksi langsung database oleh penyusun dokumen.
 
 ## 0. Status database
 
@@ -25,7 +25,7 @@ Dokumen ini menyelaraskan schema dengan API Contract revisi 1.0.0-local dan hasi
 
 Cakupan model: 9 tabel, terdiri dari 2 tabel fondasi dan 7 tabel bisnis yang telah dimigrasikan. Tabel infrastruktur Laravel (misalnya migrations, sessions, cache, cache_locks, jobs, job_batches, failed_jobs, password_reset_tokens) tidak dihitung dalam 9 tabel; keberadaan dan pemakaiannya mengikuti migration serta konfigurasi lokal yang perlu diperiksa. Tidak semua tabel infrastruktur wajib digunakan RIDEON.
 
-MySQL lokal telah diverifikasi: 9/9 tabel domain, enam kategori default, 16/16 runtime smoke tests dan rollback data pengujian PASS. Full regression 75/75 (534 assertions). Database production masih PLANNED; jangan menggunakan migrate:fresh atau rollback pada database yang berisi data pengguna.
+MySQL lokal telah diverifikasi: 9/9 tabel domain, enam kategori default, 16/16 runtime smoke tests dan rollback data pengujian PASS. Full regression 75/75 (534 assertions). Database production Railway telah tersedia dan fungsi bisnis lulus production smoke testing; jangan menggunakan migrate:fresh atau rollback pada database yang berisi data pengguna.
 
 ## 1. Entity Relationship Diagram (ERD) rancangan
 
@@ -254,7 +254,7 @@ php artisan db:table users
 php artisan db:table personal_access_tokens
 ```
 
-Cocokkan nama tabel, tipe kolom, nullability, index dan status migration dengan schema aktual. Jangan menyebarkan isi tabel user/token, file .env atau kredensial. Jika dua tabel fondasi belum muncul atau metadata berbeda, catat sebagai temuan untuk diperbaiki pada tahap yang sesuai; jangan menjalankan migration baru untuk sekadar memenuhi dokumen. Ketujuh tabel bisnis telah diuji lokal; production perlu verifikasi tersendiri.
+Cocokkan nama tabel, tipe kolom, nullability, index dan status migration dengan schema aktual. Jangan menyebarkan isi tabel user/token, file .env atau kredensial. Jika dua tabel fondasi belum muncul atau metadata berbeda, catat sebagai temuan untuk diperbaiki pada tahap yang sesuai; jangan menjalankan migration baru untuk sekadar memenuhi dokumen. Ketujuh tabel bisnis telah diuji lokal dan fungsi terkait diverifikasi melalui production API.
 
 ## 10. Riwayat revisi
 
@@ -265,4 +265,19 @@ Cocokkan nama tabel, tipe kolom, nullability, index dan status migration dengan 
 
 | 1.0.0-local | 29 Desember 2026 | 9/9 tabel domain, 6/6 kategori, 16/16 MySQL runtime, rollback PASS. |
 
-Revisi ini mendokumentasikan implementasi lokal, bukan verifikasi deployment production.
+Revisi ini mendokumentasikan baseline lokal serta hasil pengujian fungsional production.
+
+## 11. Production Database Verification
+
+- Railway MySQL service: ONLINE
+- Production Health Check: PASS
+- Expense categories: 6/6 PASS
+- Production API smoke testing: 20/20 PASS
+- Persistence transaksi, kendaraan dan service history: PASS
+- Token revocation: PASS
+
+Verifikasi production dilakukan melalui HTTPS API.
+Inspeksi ulang seluruh metadata fisik database production tidak dilakukan.
+
+Tidak ada perubahan struktur tabel dalam revisi dokumentasi ini.
+Field is_primary masih menunggu persetujuan bersama FE dan BE.

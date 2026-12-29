@@ -2,15 +2,17 @@
 openapi: 3.0.3
 info:
   title: RIDEON REST API
-  version: 1.0.0-local
+  version: 1.0.0-production
   description: 35/35 operasi API v1 implemented-local; GET /up di luar v1. Full regression 75/75 (534 assertions);
-    syntax 87/87; MySQL runtime HTTP Kernel 16/16, rollback PASS. Production PLANNED, URL belum tersedia. Contoh
+    syntax 87/87; MySQL runtime HTTP Kernel 16/16, rollback PASS. Production Railway online, smoke testing 20/20 PASS. Contoh
     sintetis. Keputusan batas rentang 366 hari, aturan riwayat dan PUT opsional perlu koordinasi FE.
 servers:
 - url: http://127.0.0.1:8000/api/v1
   description: Local Postman
 - url: http://10.0.2.2:8000/api/v1
   description: Android Emulator
+- url: https://rideon-backend-production.up.railway.app/api/v1
+  description: Railway Production HTTPS
 security:
 - bearerAuth: []
 tags:
@@ -131,6 +133,8 @@ paths:
         description: Local root server
       - url: http://10.0.2.2:8000
         description: Android emulator root server
+      - url: https://rideon-backend-production.up.railway.app
+        description: Railway Production root server
       security: []
       responses:
         '200':
@@ -220,7 +224,7 @@ paths:
               password_confirmation: EXAMPLE_PASSWORD_ONLY
               device_name: RIDEON Android
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Token Sanctum 30 hari; throttle 5 request/menit; password minimal 8 karakter maksimal 72 byte; device_name
         opsional nullable.
   /auth/login:
@@ -316,7 +320,7 @@ paths:
               password: EXAMPLE_PASSWORD_ONLY
               device_name: RIDEON Android
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Token Sanctum 30 hari; throttle 5 request/menit; kredensial salah 401; password maksimal 72 byte.
   /auth/logout:
     post:
@@ -405,7 +409,7 @@ paths:
                 message: Server error
                 data: null
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Cabut token aktif saja.
   /profile:
     get:
@@ -495,7 +499,7 @@ paths:
                 message: Server error
                 data: null
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
     patch:
       tags:
       - 02 - Profile & Settings
@@ -591,7 +595,7 @@ paths:
             example:
               name: Samshi
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
   /profile/password:
     put:
       tags:
@@ -689,7 +693,7 @@ paths:
               password: EXAMPLE_PASSWORD_ONLY
               password_confirmation: EXAMPLE_PASSWORD_ONLY
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Perubahan password mencabut semua token; login ulang.
   /settings/notifications:
     get:
@@ -778,7 +782,7 @@ paths:
                 message: Server error
                 data: null
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
     put:
       tags:
       - 02 - Profile & Settings
@@ -874,7 +878,7 @@ paths:
               service_reminder_enabled: true
               remind_before_days: 7
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
   /dashboard:
     get:
       tags:
@@ -1020,7 +1024,7 @@ paths:
           format: date
         description: ''
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Kedua tanggal wajib jika salah satu dikirim; default hari ini WIB. Rentang maksimal 366 hari inklusif (422
         jika melebihi; keputusan sementara). Grafik 7 hari berakhir end_date; recent_transactions maksimal 5.
   /incomes:
@@ -1176,7 +1180,7 @@ paths:
           - other
         description: ''
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
     post:
       tags:
       - 04 - Income Tracker
@@ -1280,7 +1284,7 @@ paths:
               income_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
   /incomes/{id}:
     get:
       tags:
@@ -1391,7 +1395,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Field opsional tip_amount dan description tidak berubah jika tidak dikirim saat PUT.
     put:
       tags:
@@ -1514,7 +1518,7 @@ paths:
               income_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Field opsional tip_amount dan description tidak berubah jika tidak dikirim saat PUT.
     delete:
       tags:
@@ -1620,7 +1624,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Field opsional tip_amount dan description tidak berubah jika tidak dikirim saat PUT.
   /expense-categories:
     get:
@@ -1742,7 +1746,7 @@ paths:
           default: 20
         description: ''
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
   /expenses:
     get:
       tags:
@@ -1893,7 +1897,7 @@ paths:
           minimum: 1
         description: ''
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
     post:
       tags:
       - 05 - Expense Tracker
@@ -1998,7 +2002,7 @@ paths:
               expense_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
   /expenses/{id}:
     get:
       tags:
@@ -2111,7 +2115,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Field opsional description tidak berubah jika tidak dikirim saat PUT.
     put:
       tags:
@@ -2235,7 +2239,7 @@ paths:
               expense_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Field opsional description tidak berubah jika tidak dikirim saat PUT.
     delete:
       tags:
@@ -2341,7 +2345,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Field opsional description tidak berubah jika tidak dikirim saat PUT.
   /vehicles:
     get:
@@ -2465,7 +2469,7 @@ paths:
           default: 20
         description: ''
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Nomor polisi uppercase, unik per akun; production_year bila diisi 1900 sampai tahun berjalan.
     post:
       tags:
@@ -2567,7 +2571,7 @@ paths:
               plate_number: D 0000 XX
               production_year: 2023
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Nomor polisi uppercase, unik per akun; production_year bila diisi 1900 sampai tahun berjalan.
   /vehicles/{id}:
     get:
@@ -2677,7 +2681,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Penghapusan ditolak 422 bila masih ada pengingat servis; field opsional yang tidak dikirim saat PUT dipertahankan.
     put:
       tags:
@@ -2797,7 +2801,7 @@ paths:
               plate_number: D 0000 XX
               production_year: 2023
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Penghapusan ditolak 422 bila masih ada pengingat servis; field opsional yang tidak dikirim saat PUT dipertahankan.
     delete:
       tags:
@@ -2903,7 +2907,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Penghapusan ditolak 422 bila masih ada pengingat servis; field opsional yang tidak dikirim saat PUT dipertahankan.
   /service-reminders:
     get:
@@ -3051,7 +3055,7 @@ paths:
           - overdue
         description: ''
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Filter status berdasarkan tanggal WIB dan remind_before_days; last_service_date maksimal hari ini, vehicle_id
         harus milik akun (422 jika tidak valid).
     post:
@@ -3159,7 +3163,7 @@ paths:
               interval_months: 3
               notes: Catatan contoh
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Filter status berdasarkan tanggal WIB dan remind_before_days; last_service_date maksimal hari ini, vehicle_id
         harus milik akun (422 jika tidak valid).
   /service-reminders/{id}:
@@ -3274,7 +3278,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Pengingat dengan riwayat tidak boleh dipindah kendaraan, dihapus atau diberi tanggal terakhir sebelum riwayat
         terbaru; field notes opsional dipertahankan jika tidak dikirim.
     put:
@@ -3400,7 +3404,7 @@ paths:
               interval_months: 3
               notes: Catatan contoh
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Pengingat dengan riwayat tidak boleh dipindah kendaraan, dihapus atau diberi tanggal terakhir sebelum riwayat
         terbaru; field notes opsional dipertahankan jika tidak dikirim.
     delete:
@@ -3507,7 +3511,7 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Pengingat dengan riwayat tidak boleh dipindah kendaraan, dihapus atau diberi tanggal terakhir sebelum riwayat
         terbaru; field notes opsional dipertahankan jika tidak dikirim.
   /service-reminders/{id}/complete:
@@ -3631,7 +3635,7 @@ paths:
               service_date: '2026-12-22'
               notes: Catatan contoh
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         Tanggal sama boleh untuk complete pertama, duplicate complete tanggal sama ditolak 422; tidak lebih awal
         dari last_service_date dan tidak melewati hari ini.
   /service-reminders/{id}/history:
@@ -3773,7 +3777,7 @@ paths:
           default: 20
         description: ''
       x-api-scope: v1
-      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama. '
   /reports:
     get:
       tags:
@@ -3909,7 +3913,7 @@ paths:
           format: date
         description: ''
       x-api-scope: v1
-      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; cakupan production terbatas pada smoke testing modul utama.
         daily/weekly/monthly menggunakan date (default hari ini WIB); custom menggunakan start_date/end_date, rentang
         maksimal 366 hari inklusif (422 jika melebihi; keputusan sementara).
 components:
@@ -4733,7 +4737,7 @@ x-implementation-counts:
   v1-implemented-local: 35
   v1-draft: 0
   outside-v1-operations: 1
-x-production-status: planned
+x-production-status: online-smoke-tested
 x-architecture-baseline:
   regression-tests-passed: 32
   regression-tests-total: 32
@@ -4767,10 +4771,20 @@ x-cors-local:
   allowed-origin-patterns: []
   environment-variable: CORS_ALLOWED_ORIGINS
   description: Whitelist lokal. Origin yang ditolak tidak memperoleh Access-Control-Allow-Origin; status HTTP tidak
-    harus 403. Origin production menunggu deployment.
+    harus 403. Origin web production masih menunggu verifikasi integrasi.
 x-functional-baseline:
   automated-tests-passed: 75
   assertions: 534
   mysql-runtime-passed: 16
   php-syntax-passed: 87
   rollback: pass
+
+x-production-smoke:
+  hosting: Railway
+  php-version: '8.3.38'
+  tests-passed: 20
+  tests-total: 20
+  failures: 0
+  frontend-integration: pending
+  all-operations-production-tested: false
+  primary-vehicle: pending-joint-approval
