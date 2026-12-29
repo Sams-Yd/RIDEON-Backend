@@ -1,25 +1,25 @@
 # RIDEON — API Contract v1
-**Revisi dokumen:** 1.0.0-architecture | **Tanggal:** 28 Desember 2026 | **API:** v1 | **Status:** Baseline arsitektur lokal; kontrak bisnis masih DRAFT
+**Revisi dokumen:** 1.0.0-local | **Tanggal:** 29 Desember 2026 | **API:** v1 | **Status:** Implementasi lokal lengkap; deployment dan integrasi FE belum selesai
 
 ## 1. Status dan cara penggunaan
-Stack: Laravel 12, MySQL, Laravel Sanctum, Flutter/Dio. Dokumen ini menyelaraskan rancangan 22 Desember 2026 dengan hasil pengujian lokal yang dikonfirmasi pengembang backend sampai Tahap 3.12.6. Dokumen ini tidak menyatakan bahwa seluruh fitur bisnis atau deployment telah selesai.
+Stack: Laravel 12, MySQL, Laravel Sanctum, Flutter/Dio. Dokumen ini menyelaraskan kontrak dengan implementasi lokal hingga Paket 6.2. Hasil dilaporkan pengembang backend: 75 automated tests dan 534 assertions, 35/35 operasi v1, 87/87 PHP syntax, 16/16 MySQL runtime smoke tests. Deployment dan integrasi FE aktual masih PLANNED.
 
 | Label | Arti |
 |---|---|
 | IMPLEMENTED LOCAL | Endpoint tersedia dan telah dilaporkan berhasil diuji pada lingkungan lokal. |
-| DRAFT | Usulan kontrak untuk pengembangan/mocking FE; belum tersedia sebagai endpoint bisnis. |
+| OPEN | Keputusan yang belum disepakati atau fitur di luar implementasi saat ini. |
 | PLANNED | Pekerjaan mendatang, belum diverifikasi. |
 
-Fondasi arsitektur yang sudah dikonfirmasi: API versioning, Sanctum foundation, API Response Helper, global exception handling, HTTP status code, request validation, CORS, dan System Health Check. Sanctum sudah dikonfigurasi sebagai fondasi; register/login/logout dan endpoint private belum diimplementasikan.
+Fondasi arsitektur yang sudah dikonfirmasi: API versioning, Sanctum foundation, API Response Helper, global exception handling, HTTP status code, request validation, CORS, dan System Health Check. Register/login/logout dan endpoint private telah diimplementasikan dan diuji lokal.
 
 - Postman lokal: `http://127.0.0.1:8000/api/v1`.
 - Android Emulator: `http://10.0.2.2:8000/api/v1` (server lokal berjalan dan dapat diakses emulator).
 - Production (PLANNED): domain HTTPS ditetapkan setelah deployment; Railway/MySQL adalah rencana awal, bukan layanan yang sudah terverifikasi. Jangan menggunakan URL contoh sebagai domain sungguhan.
 - Header `Accept: application/json`; request dengan body JSON: `Content-Type: application/json`.
-- Untuk endpoint bisnis private DRAFT: `Authorization: Bearer <token>`. Token Sanctum personal access token, bukan JWT; simpan dengan Flutter Secure Storage, jangan log atau commit.
+- Untuk endpoint bisnis private: `Authorization: Bearer <token>`. Token Sanctum personal access token, bukan JWT; simpan dengan Flutter Secure Storage, jangan log atau commit.
 - `GET /api/v1/test` dan `GET /api/v1/health` bersifat public. `GET /up` adalah health check Laravel di luar prefix v1 dan bukan bagian dari envelope kontrak v1.
-- OpenAPI, Postman Collection, environment dan Database Schema dari paket awal masih harus disinkronkan pada Tahap 3.13 berikutnya. Untuk sementara gunakan dokumen ini sebagai referensi revisi; jangan menganggap artefak lainnya sudah diperbarui.
-- Gunakan contoh DRAFT sebagai mock FE, bukan bukti endpoint tersedia. Semua token/password contoh adalah placeholder; jangan memasukkan secret asli ke dokumen, Postman export atau repository.
+- OpenAPI, Postman Collection, environment dan Database Schema paket ini menggunakan revisi 1.0.0-local. Production URL masih kosong; contoh response sintetis bukan capture server.
+- Gunakan contoh untuk memahami kontrak; status implementasi tidak berarti hasil end-to-end FE sudah diverifikasi. Semua token/password contoh adalah placeholder; jangan memasukkan secret asli ke dokumen, Postman export atau repository.
 
 ### 1.1 Baseline pengujian arsitektur
 
@@ -36,27 +36,43 @@ Hasil berikut berdasarkan konfirmasi pengembang BE, bukan eksekusi ulang server 
 
 Health Check: Postman 9/9 PASS; automated test 6/6 PASS, termasuk simulasi database failure 503; real database verification 200; final acceptance 20/20 PASS. CORS telah diuji melalui cURL, Postman dan automated test. Simulasi exception bukan pengujian gangguan infrastruktur production.
 
-## 2. Standar domain (DRAFT)
-Konvensi berikut dipertahankan dari rancangan awal dan berlaku sebagai usulan untuk modul bisnis, bukan bukti implementasi.
+### 1.2 Functional baseline (29 Desember 2026)
+
+| Test suite | Hasil |
+|---|---:|
+| Architecture baseline | 32/32 |
+| BusinessModelTest | 5/5 |
+| AuthenticationApiTest | 7/7 |
+| FinancialTransactionTest | 9/9 |
+| VehicleServiceApiTest | 11/11 |
+| DashboardReportApiTest | 9/9 |
+| Laravel example tests | 2/2 |
+| **Full regression** | **75/75 (534 assertions)** |
+| MySQL runtime smoke tests | 16/16 |
+| PHP syntax | 87/87 |
+| Domain tables / seed categories | 9/9 dan 6/6 |
+
+## 2. Standar domain (IMPLEMENTED LOCAL)
+Konvensi berikut mencerminkan implementasi lokal yang dilaporkan BE.
 - ID integer positif, JSON snake_case; tanggal YYYY-MM-DD, timestamp ISO 8601. WIB (Asia/Jakarta); rentang tanggal inklusif.
 - Nominal IDR memakai string desimal dua digit (contoh "150000.00"), DB DECIMAL(15,2); FE parsing sebagai decimal/integer minor units, bukan floating point. Input nominal juga string; order_amount dan amount positif, tip_amount nonnegatif default "0.00". net_income boleh negatif.
-- Field description/notes opsional nullable. PUT mengganti field wajib; PATCH profile mengubah name. Field ID pemilik diambil dari token, tidak boleh dikirim klien.
-- Semua list memakai page (default 1), per_page (default 20, maksimal 100), urut terbaru kemudian id menurun; kategori urut nama. List kosong data [] dan meta total 0, from/to null, last_page minimal 1.
+- Field description/notes opsional nullable. PUT mengganti field wajib; field opsional yang tidak dikirim dipertahankan ketika update (termasuk tip), null dapat mengosongkan field nullable. PATCH profile mengubah name. Field ID pemilik diambil dari token, tidak boleh dikirim klien.
+- Semua list memakai page (default 1), per_page (default 20, maksimal 100), urut tanggal transaksi menurun kemudian id menurun; kendaraan urut id menurun, pengingat urut next_service_date menurun kemudian id menurun, riwayat urut service_date menurun kemudian id menurun; kategori urut nama lalu id. List kosong data [] dan meta total 0, from/to null, last_page minimal 1.
 - Filter start_date/end_date inklusif; jika keduanya ada, start_date tidak boleh melebihi end_date.
-- Semua CRUD milik pengguna; resource pengguna lain dikembalikan 404. 403 untuk aksi yang tidak diizinkan; 401 untuk token tidak valid/kedaluwarsa.
-- Login/register mengembalikan token baru (usulan masa berlaku 30 hari), logout mencabut token yang sedang dipakai. Register wajib password_confirmation; password minimal 8 karakter, maksimal 72 byte (validasi BE). Login kredensial salah 401. Change password memerlukan current_password; usulan cabut semua token, FE login kembali. Token expiry mengharuskan login ulang; tidak ada refresh token pada v1.
-- Rate limiting direncanakan untuk login/register dan endpoint lain. 429 dapat disertai Retry-After.
+- Semua CRUD milik pengguna; akses detail resource pengguna lain dikembalikan 404. Referensi vehicle_id yang tidak valid bagi akun saat membuat/mengubah pengingat ditolak 422. 403 untuk aksi yang tidak diizinkan; 401 untuk token tidak valid/kedaluwarsa.
+- Login/register mengembalikan token baru (masa berlaku 30 hari), logout mencabut token yang sedang dipakai. Register wajib password_confirmation; password minimal 8 karakter, maksimal 72 byte (validasi BE). Login kredensial salah 401. Change password memerlukan current_password; mencabut semua token, FE login kembali. Token expiry mengharuskan login ulang; tidak ada refresh token pada v1.
+- Login dan register menggunakan throttle 5 request per menit. Kebijakan rate limiting global/production masih OPEN; 429 dapat disertai Retry-After.
 - Tidak ada pagination pada objek detail, dashboard atau report.
 
 ## 3. Envelope response
-**IMPLEMENTED LOCAL — fondasi:** ApiResponse Helper dan global exception handling telah diuji. Endpoint `/test` adalah pengecualian kompatibilitas yang memakai response mentah message/version; `/up` menggunakan respons bawaan Laravel. Endpoint `/health` menggunakan envelope standar. Semua endpoint bisnis DRAFT dirancang menggunakan envelope yang sama.
+**IMPLEMENTED LOCAL — fondasi:** ApiResponse Helper dan global exception handling telah diuji. Endpoint `/test` adalah pengecualian kompatibilitas yang memakai response mentah message/version; `/up` menggunakan respons bawaan Laravel. Endpoint `/health` menggunakan envelope standar. Semua endpoint bisnis menggunakan envelope yang sama.
 
 - Success: `success: true`, `message` string, `data` dapat berupa objek, array, atau null sesuai endpoint.
 - Error: `success: false`, `message` string, `data: null`; `errors` bersifat opsional dan berbentuk objek (khusus validasi berisi array pesan per field).
-- Pagination helper: `data` array, `meta` berisi current_page, per_page, total, last_page, from, to. Default/batas pagination modul bisnis masih DRAFT.
+- Pagination helper: `data` array, `meta` berisi current_page, per_page, total, last_page, from, to. Default/batas pagination diterapkan pada endpoint list.
 - FE menggunakan HTTP status dan struktur response, bukan mengandalkan teks message generik untuk logika bisnis. Contoh pesan pada endpoint bisnis bukan literal final.
 - Request preflight CORS yang berhasil dapat menghasilkan HTTP 204 dengan body kosong; tidak menggunakan envelope JSON.
-- Error internal tidak menampilkan stack trace atau rincian database kepada client. Header relevan seperti Allow, Retry-After dan rate limit dipertahankan jika tersedia; kebijakan rate limiting bisnis masih DRAFT.
+- Error internal tidak menampilkan stack trace atau rincian database kepada client. Header relevan seperti Allow, Retry-After dan rate limit dipertahankan jika tersedia; kebijakan rate limiting global masih OPEN.
 
 
 Success 200/201:
@@ -113,16 +129,16 @@ List pagination:
 | HTTP | Arti |
 |---|---|
 | 200 | GET, update, logout, delete (data null) |
-| 201 | Create/register (modul bisnis DRAFT) |
+| 201 | Create/register |
 | 204 | Preflight CORS, tanpa body |
 | 400 | Bad request |
 | 401 | Belum terautentikasi/kredensial salah |
 | 403 | Aksi dilarang |
-| 404 | Tidak ditemukan/bukan milik user (aturan ownership bisnis DRAFT) |
+| 404 | Tidak ditemukan/bukan milik user |
 | 405 | HTTP method tidak diizinkan |
 | 419 | Permintaan terkait sesi/CSRF tidak valid, jika relevan |
 | 422 | Validasi input |
-| 429 | Rate limit (kebijakan limit per endpoint masih DRAFT) |
+| 429 | Rate limit |
 | 500 | Kesalahan internal, tanpa stack trace |
 | 503 | Health check gagal |
 
@@ -142,7 +158,7 @@ List pagination:
 Allowed origins berasal dari konfigurasi `CORS_ALLOWED_ORIGINS` (daftar origin dipisahkan koma). Production harus memakai origin web yang benar bila diperlukan; jangan menggunakan wildcard sebagai pengganti whitelist. Flutter Android native tidak tunduk pada kebijakan CORS browser. CORS bukan pengganti autentikasi atau otorisasi. Origin yang tidak diizinkan tidak memperoleh header Access-Control-Allow-Origin; respons HTTP belum tentu 403. Preflight browser memakai OPTIONS; ini bukan endpoint bisnis tambahan. Automated test menggunakan origin khusus pengujian; production belum diuji.
 
 ## 4. Daftar endpoint
-Semua path pada tabel modul relatif terhadap base URL /api/v1. Total 35 operasi v1: 2 IMPLEMENTED LOCAL dan 33 DRAFT. GET /up merupakan health check terpisah di root server (bukan operasi v1).
+Semua path pada tabel modul relatif terhadap base URL /api/v1. Total 35 operasi v1: 35 IMPLEMENTED LOCAL. GET /up merupakan health check terpisah di root server (bukan operasi v1).
 
 ### 00 - System
 
@@ -155,77 +171,77 @@ Semua path pada tabel modul relatif terhadap base URL /api/v1. Total 35 operasi 
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| POST | `/auth/register` | Public | 201 | DRAFT |
-| POST | `/auth/login` | Public | 200 | DRAFT |
-| POST | `/auth/logout` | Bearer | 200 | DRAFT |
+| POST | `/auth/register` | Public | 201 | IMPLEMENTED LOCAL |
+| POST | `/auth/login` | Public | 200 | IMPLEMENTED LOCAL |
+| POST | `/auth/logout` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ### 02 - Profile & Settings
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| GET | `/profile` | Bearer | 200 | DRAFT |
-| PATCH | `/profile` | Bearer | 200 | DRAFT |
-| PUT | `/profile/password` | Bearer | 200 | DRAFT |
-| GET | `/settings/notifications` | Bearer | 200 | DRAFT |
-| PUT | `/settings/notifications` | Bearer | 200 | DRAFT |
+| GET | `/profile` | Bearer | 200 | IMPLEMENTED LOCAL |
+| PATCH | `/profile` | Bearer | 200 | IMPLEMENTED LOCAL |
+| PUT | `/profile/password` | Bearer | 200 | IMPLEMENTED LOCAL |
+| GET | `/settings/notifications` | Bearer | 200 | IMPLEMENTED LOCAL |
+| PUT | `/settings/notifications` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ### 03 - Dashboard
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| GET | `/dashboard` | Bearer | 200 | DRAFT |
+| GET | `/dashboard` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ### 04 - Income Tracker
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| GET | `/incomes` | Bearer | 200 | DRAFT |
-| POST | `/incomes` | Bearer | 201 | DRAFT |
-| GET | `/incomes/{id}` | Bearer | 200 | DRAFT |
-| PUT | `/incomes/{id}` | Bearer | 200 | DRAFT |
-| DELETE | `/incomes/{id}` | Bearer | 200 | DRAFT |
+| GET | `/incomes` | Bearer | 200 | IMPLEMENTED LOCAL |
+| POST | `/incomes` | Bearer | 201 | IMPLEMENTED LOCAL |
+| GET | `/incomes/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| PUT | `/incomes/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| DELETE | `/incomes/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ### 05 - Expense Tracker
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| GET | `/expense-categories` | Bearer | 200 | DRAFT |
-| GET | `/expenses` | Bearer | 200 | DRAFT |
-| POST | `/expenses` | Bearer | 201 | DRAFT |
-| GET | `/expenses/{id}` | Bearer | 200 | DRAFT |
-| PUT | `/expenses/{id}` | Bearer | 200 | DRAFT |
-| DELETE | `/expenses/{id}` | Bearer | 200 | DRAFT |
+| GET | `/expense-categories` | Bearer | 200 | IMPLEMENTED LOCAL |
+| GET | `/expenses` | Bearer | 200 | IMPLEMENTED LOCAL |
+| POST | `/expenses` | Bearer | 201 | IMPLEMENTED LOCAL |
+| GET | `/expenses/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| PUT | `/expenses/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| DELETE | `/expenses/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ### 06 - Vehicle Management
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| GET | `/vehicles` | Bearer | 200 | DRAFT |
-| POST | `/vehicles` | Bearer | 201 | DRAFT |
-| GET | `/vehicles/{id}` | Bearer | 200 | DRAFT |
-| PUT | `/vehicles/{id}` | Bearer | 200 | DRAFT |
-| DELETE | `/vehicles/{id}` | Bearer | 200 | DRAFT |
+| GET | `/vehicles` | Bearer | 200 | IMPLEMENTED LOCAL |
+| POST | `/vehicles` | Bearer | 201 | IMPLEMENTED LOCAL |
+| GET | `/vehicles/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| PUT | `/vehicles/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| DELETE | `/vehicles/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ### 07 - Service Reminder
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| GET | `/service-reminders` | Bearer | 200 | DRAFT |
-| POST | `/service-reminders` | Bearer | 201 | DRAFT |
-| GET | `/service-reminders/{id}` | Bearer | 200 | DRAFT |
-| PUT | `/service-reminders/{id}` | Bearer | 200 | DRAFT |
-| DELETE | `/service-reminders/{id}` | Bearer | 200 | DRAFT |
-| POST | `/service-reminders/{id}/complete` | Bearer | 200 | DRAFT |
-| GET | `/service-reminders/{id}/history` | Bearer | 200 | DRAFT |
+| GET | `/service-reminders` | Bearer | 200 | IMPLEMENTED LOCAL |
+| POST | `/service-reminders` | Bearer | 201 | IMPLEMENTED LOCAL |
+| GET | `/service-reminders/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| PUT | `/service-reminders/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| DELETE | `/service-reminders/{id}` | Bearer | 200 | IMPLEMENTED LOCAL |
+| POST | `/service-reminders/{id}/complete` | Bearer | 200 | IMPLEMENTED LOCAL |
+| GET | `/service-reminders/{id}/history` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ### 08 - Financial Report
 
 | Method | Path | Akses | HTTP sukses | Status |
 |---|---|---|---|---|
-| GET | `/reports` | Bearer | 200 | DRAFT |
+| GET | `/reports` | Bearer | 200 | IMPLEMENTED LOCAL |
 
 ## 5. Detail request dan response
-Contoh bisnis berikut sintetis dan tetap DRAFT. Skema lengkap rancangan terdapat di OpenAPI paket awal, yang masih harus disinkronkan dalam tahap berikutnya. Contoh /test dan /health mengikuti respons lokal yang telah dikonfirmasi.
+Contoh bisnis berikut sintetis. Skema lengkap terdapat di OpenAPI revisi 1.0.0-local. Contoh /test dan /health mengikuti respons lokal yang telah dikonfirmasi.
 
 ### GET /test — API Version Test [IMPLEMENTED LOCAL]
 Response 200:
@@ -279,7 +295,7 @@ Response 405 (misalnya POST /health):
 
 URL lokal: `http://127.0.0.1:8000/up`. Status 200 telah dikonfirmasi pada kondisi normal. Endpoint bawaan Laravel ini tidak wajib menggunakan envelope JSON dan tidak menggantikan pemeriksaan database RIDEON di /api/v1/health. FE yang memerlukan status API RIDEON menggunakan /api/v1/health.
 
-### POST /auth/register — Register [DRAFT]
+### POST /auth/register — Register [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -308,7 +324,7 @@ Response 201:
 }
 ```
 
-### POST /auth/login — Login [DRAFT]
+### POST /auth/login — Login [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -335,7 +351,7 @@ Response 200:
 }
 ```
 
-### POST /auth/logout — Logout [DRAFT]
+### POST /auth/logout — Logout [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -345,7 +361,7 @@ Response 200:
 }
 ```
 
-### GET /profile — Get Profile [DRAFT]
+### GET /profile — Get Profile [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -359,7 +375,7 @@ Response 200:
 }
 ```
 
-### PATCH /profile — Update Profile [DRAFT]
+### PATCH /profile — Update Profile [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -379,7 +395,7 @@ Response 200:
 }
 ```
 
-### PUT /profile/password — Change Password [DRAFT]
+### PUT /profile/password — Change Password [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -397,7 +413,7 @@ Response 200:
 }
 ```
 
-### GET /settings/notifications — Get Notification Settings [DRAFT]
+### GET /settings/notifications — Get Notification Settings [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -410,7 +426,7 @@ Response 200:
 }
 ```
 
-### PUT /settings/notifications — Update Notification Settings [DRAFT]
+### PUT /settings/notifications — Update Notification Settings [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -430,7 +446,7 @@ Response 200:
 }
 ```
 
-### GET /dashboard — Dashboard [DRAFT]
+### GET /dashboard — Dashboard [IMPLEMENTED LOCAL]
 Query: `start_date` (opsional), `end_date` (opsional).
 Response 200:
  ```json
@@ -503,7 +519,7 @@ Response 200:
 }
 ```
 
-### GET /incomes — List Income [DRAFT]
+### GET /incomes — List Income [IMPLEMENTED LOCAL]
 Query: `page` (opsional), `per_page` (opsional), `start_date` (opsional), `end_date` (opsional), `platform` (opsional).
 Response 200:
  ```json
@@ -532,7 +548,7 @@ Response 200:
 }
 ```
 
-### POST /incomes — Create Income [DRAFT]
+### POST /incomes — Create Income [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -560,7 +576,7 @@ Response 201:
 }
 ```
 
-### GET /incomes/{id} — Get Income [DRAFT]
+### GET /incomes/{id} — Get Income [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -578,7 +594,7 @@ Response 200:
 }
 ```
 
-### PUT /incomes/{id} — Update Income [DRAFT]
+### PUT /incomes/{id} — Update Income [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -606,7 +622,7 @@ Response 200:
 }
 ```
 
-### DELETE /incomes/{id} — Delete Income [DRAFT]
+### DELETE /incomes/{id} — Delete Income [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -616,7 +632,7 @@ Response 200:
 }
 ```
 
-### GET /expense-categories — List Expense Categories [DRAFT]
+### GET /expense-categories — List Expense Categories [IMPLEMENTED LOCAL]
 Query: `page` (opsional), `per_page` (opsional).
 Response 200:
  ```json
@@ -641,7 +657,7 @@ Response 200:
 }
 ```
 
-### GET /expenses — List Expense [DRAFT]
+### GET /expenses — List Expense [IMPLEMENTED LOCAL]
 Query: `page` (opsional), `per_page` (opsional), `start_date` (opsional), `end_date` (opsional), `category_id` (opsional).
 Response 200:
  ```json
@@ -673,7 +689,7 @@ Response 200:
 }
 ```
 
-### POST /expenses — Create Expense [DRAFT]
+### POST /expenses — Create Expense [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -703,7 +719,7 @@ Response 201:
 }
 ```
 
-### GET /expenses/{id} — Get Expense [DRAFT]
+### GET /expenses/{id} — Get Expense [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -724,7 +740,7 @@ Response 200:
 }
 ```
 
-### PUT /expenses/{id} — Update Expense [DRAFT]
+### PUT /expenses/{id} — Update Expense [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -754,7 +770,7 @@ Response 200:
 }
 ```
 
-### DELETE /expenses/{id} — Delete Expense [DRAFT]
+### DELETE /expenses/{id} — Delete Expense [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -764,7 +780,7 @@ Response 200:
 }
 ```
 
-### GET /vehicles — List Vehicle [DRAFT]
+### GET /vehicles — List Vehicle [IMPLEMENTED LOCAL]
 Query: `page` (opsional), `per_page` (opsional).
 Response 200:
  ```json
@@ -791,7 +807,7 @@ Response 200:
 }
 ```
 
-### POST /vehicles — Create Vehicle [DRAFT]
+### POST /vehicles — Create Vehicle [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -816,7 +832,7 @@ Response 201:
 }
 ```
 
-### GET /vehicles/{id} — Get Vehicle [DRAFT]
+### GET /vehicles/{id} — Get Vehicle [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -832,7 +848,7 @@ Response 200:
 }
 ```
 
-### PUT /vehicles/{id} — Update Vehicle [DRAFT]
+### PUT /vehicles/{id} — Update Vehicle [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -857,7 +873,7 @@ Response 200:
 }
 ```
 
-### DELETE /vehicles/{id} — Delete Vehicle [DRAFT]
+### DELETE /vehicles/{id} — Delete Vehicle [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -867,7 +883,7 @@ Response 200:
 }
 ```
 
-### GET /service-reminders — List ServiceReminder [DRAFT]
+### GET /service-reminders — List ServiceReminder [IMPLEMENTED LOCAL]
 Query: `page` (opsional), `per_page` (opsional), `vehicle_id` (opsional), `status` (opsional).
 Response 200:
  ```json
@@ -898,7 +914,7 @@ Response 200:
 }
 ```
 
-### POST /service-reminders — Create ServiceReminder [DRAFT]
+### POST /service-reminders — Create ServiceReminder [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -928,7 +944,7 @@ Response 201:
 }
 ```
 
-### GET /service-reminders/{id} — Get ServiceReminder [DRAFT]
+### GET /service-reminders/{id} — Get ServiceReminder [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -948,7 +964,7 @@ Response 200:
 }
 ```
 
-### PUT /service-reminders/{id} — Update ServiceReminder [DRAFT]
+### PUT /service-reminders/{id} — Update ServiceReminder [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -978,7 +994,7 @@ Response 200:
 }
 ```
 
-### DELETE /service-reminders/{id} — Delete ServiceReminder [DRAFT]
+### DELETE /service-reminders/{id} — Delete ServiceReminder [IMPLEMENTED LOCAL]
 Response 200:
  ```json
 {
@@ -988,7 +1004,7 @@ Response 200:
 }
 ```
 
-### POST /service-reminders/{id}/complete — Complete Service [DRAFT]
+### POST /service-reminders/{id}/complete — Complete Service [IMPLEMENTED LOCAL]
 Request JSON:
  ```json
 {
@@ -1015,7 +1031,7 @@ Response 200:
 }
 ```
 
-### GET /service-reminders/{id}/history — Service History [DRAFT]
+### GET /service-reminders/{id}/history — Service History [IMPLEMENTED LOCAL]
 Query: `page` (opsional), `per_page` (opsional).
 Response 200:
  ```json
@@ -1042,7 +1058,7 @@ Response 200:
 }
 ```
 
-### GET /reports — Financial Report [DRAFT]
+### GET /reports — Financial Report [IMPLEMENTED LOCAL]
 Query: `period` (wajib), `date` (opsional), `start_date` (opsional), `end_date` (opsional).
 Response 200:
  ```json
@@ -1070,19 +1086,18 @@ Response 200:
 }
 ```
 
-## 6. Logika bisnis (DRAFT)
-Seluruh aturan di bagian ini dipertahankan dari rancangan awal dan belum diverifikasi sebagai implementasi fitur bisnis.
+## 6. Logika bisnis (IMPLEMENTED LOCAL)
+Aturan berikut diimplementasikan dan diuji secara lokal.
 - Income: total_amount = order_amount + tip_amount. Tip dicatat terpisah pada baris income, bukan tabel sendiri untuk v1.
 - Expense: kategori referensi global dari expense_categories, request category_id, response category object.
-- Service reminder: last_service_date + interval_months (1–60), gunakan penambahan bulan tanpa overflow (31 Januari + 1 bulan menjadi akhir Februari). days_remaining = selisih hari kalender WIB (boleh negatif); overdue < 0, due_today = 0, due_soon = 1 sampai remind_before_days, upcoming di atas batas. Default 7 hari. Perhitungan server menjadi sumber kebenaran. Complete mencatat riwayat dan menggeser jadwal dalam satu transaksi; service_date tidak boleh lebih awal dari last_service_date atau lebih besar dari hari ini. Riwayat tidak dibuat otomatis dari pengingat awal. Flutter menjalankan local notification berdasarkan jadwal dan preferensi.
+- Service reminder: last_service_date + interval_months (1–60), gunakan penambahan bulan tanpa overflow (31 Januari + 1 bulan menjadi akhir Februari). days_remaining = selisih hari kalender WIB (boleh negatif); overdue < 0, due_today = 0, due_soon = 1 sampai remind_before_days, upcoming di atas batas. Default 7 hari. Perhitungan server menjadi sumber kebenaran. Complete mencatat riwayat dan menggeser jadwal dalam satu transaksi; service_date tidak boleh lebih awal dari last_service_date atau lebih besar dari hari ini. Riwayat tidak dibuat otomatis dari pengingat awal. Notifikasi aktual pada perangkat merupakan tanggung jawab Flutter dan belum diverifikasi end-to-end. Tanggal servis terakhir tidak boleh melebihi hari ini; complete ulang pada tanggal yang sama ditolak 422. Pengingat dengan riwayat tidak boleh dipindah ke kendaraan lain atau diberi tanggal terakhir sebelum riwayat terbaru.
 - Report: period=daily/weekly/monthly menggunakan date (default hari ini WIB), minggu Senin–Minggu, bulan kalender; custom wajib start_date/end_date dan abaikan date. Untuk period lain abaikan start_date/end_date atau gunakan period custom. series per hari, termasuk tanggal tanpa transaksi dengan nilai "0.00". total_income = total_order_income + total_tip; net_income = total_income - total_expense.
 - Dashboard: start_date/end_date default keduanya hari ini; jika salah satu diberikan, keduanya wajib. weekly_series 7 hari kalender berakhir pada end_date, recent_transactions maksimal 5 dalam rentang yang dipilih; next_service adalah jadwal terdekat termasuk overdue dan null jika tidak ada. Semua agregasi dihitung dari data pemilik, bukan dari tabel laporan terpisah.
-- Vehicle: usulan penghapusan ditolak 422 jika masih punya pengingat/riwayat; penghapusan reminder dengan riwayat juga ditolak 422 (hindari hilangnya riwayat).
+- Vehicle: penghapusan ditolak 422 jika masih punya pengingat/riwayat; penghapusan reminder dengan riwayat juga ditolak 422 (hindari hilangnya riwayat). Nomor polisi dinormalisasi uppercase, unik per akun; production_year 1900 sampai tahun berjalan apabila diisi. Tidak ada kendaraan utama pada schema v1.
 - Notification settings: disimpan per user, service_reminder_enabled default true, remind_before_days default 7. Tema Flutter disimpan lokal.
 
-## 7. Keputusan DRAFT yang perlu disetujui FE dan BE
-Draft sebelumnya memakai angka JSON untuk nominal, category string, dan variasi endpoint /services serta /reports/daily. Paket ini mengusulkan kontrak tunggal: nominal string desimal, category_id, /service-reminders dan /reports?period=..., PATCH /profile. Jangan mengembangkan dua versi endpoint sekaligus. Konfirmasi juga enum platform, masa berlaku token, status due_today, default filter, dan batas pagination. Perubahan kontrak harus diperbarui pada Markdown, OpenAPI, dan Postman bersama-sama.
-
+## 7. Keputusan implementasi dan koordinasi FE/BE (OPEN)
+Kontrak mempertahankan nominal string desimal, category_id, /service-reminders dan /reports?period=..., PATCH /profile. Perubahan yang perlu dikonfirmasi FE: batas rentang dashboard dan laporan custom maksimal 366 hari inklusif (422 bila lebih), pengamanan riwayat/duplicate complete, kebijakan PUT field opsional, token 30 hari dan throttle 5/menit. Kendaraan utama dan sinkronisasi offline belum dilaksanakan; backend menjadi sumber data transaksi. URL production, CORS production dan integrasi aktual masih OPEN/PLANNED. Nominal recent_transactions dapat memiliki hingga 14 digit sebelum desimal untuk total income. Jangan menganggap revisi ini sebagai persetujuan FE.
 
 ## 8. Riwayat revisi dan tindak lanjut
 
@@ -1091,10 +1106,6 @@ Draft sebelumnya memakai angka JSON untuk nominal, category string, dan variasi 
 | 1.0.0-draft | 22 Desember 2026 | Rancangan awal FE/BE. |
 | 1.0.0-architecture | 28 Desember 2026 | Menyelaraskan status /test, /health, /up; envelope, CORS, HTTP 405/503 dan baseline 32 automated test cases. Seluruh 33 operasi bisnis tetap DRAFT. |
 
-- Tahap 3.13.3: sinkronisasi Database Schema; migration bisnis belum diimplementasikan.
-- Tahap 3.13.4: sinkronisasi dan validasi OpenAPI.
-- Tahap 3.13.5: sinkronisasi Postman Collection dan environment; kosongkan token, password dan nilai rahasia.
-- Tahap 3.13.6–3.13.7: validasi lintas artefak dan handoff FE.
-- Production deployment, konfigurasi origin production, pengujian jaringan/timeouts dan integrasi FE aktual masih PLANNED.
+| 1.0.0-local | 29 Desember 2026 | 35/35 operasi v1 diimplementasikan; 75/75 automated tests (534 assertions), syntax 87/87, Pint PASS, 16/16 MySQL runtime smoke tests, rollback PASS. |
 
-Revisi ini adalah baseline dokumentasi arsitektur yang diajukan untuk acceptance Tahap 3.13.2, bukan persetujuan final terhadap seluruh endpoint bisnis. Perubahan kontrak selanjutnya harus diselaraskan pada Markdown, OpenAPI dan Postman.
+Production deployment, HTTPS, konfigurasi origin production, pengujian jaringan dan integrasi FE aktual masih PLANNED. MySQL runtime menggunakan HTTP Kernel Laravel, bukan koneksi jaringan eksternal. Kategori default 6/6 dan tabel domain 9/9 telah diverifikasi. Hasil pengujian dilaporkan pengembang BE; contoh dalam dokumen dan Postman tetap sintetis.
