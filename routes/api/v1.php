@@ -17,3 +17,6 @@ Route::get('/health', [SystemController::class, 'health'])
 
 // Route authentication dan profile
 require __DIR__.'/v1/auth.php';
+
+// Route transaksi keuangan
+require __DIR__.'/v1/transactions.php';
