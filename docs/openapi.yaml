@@ -1,19 +1,11 @@
-# RIDEON REST API v1 — baseline arsitektur lokal
-# Endpoint bisnis DRAFT tidak boleh dianggap tersedia.
+# RIDEON REST API v1 — 35 operasi implemented-local
 openapi: 3.0.3
 info:
   title: RIDEON REST API
-  version: 1.0.0-architecture
-  description: 'Baseline arsitektur lokal RIDEON (28 Desember 2026), diselaraskan dengan API_CONTRACT.md dan DATABASE_SCHEMA.md
-    revisi 1.0.0-architecture. 35 operasi API v1: 2 IMPLEMENTED LOCAL (/test dan /health) serta 33 DRAFT. GET /up
-    adalah 1 operasi sistem tambahan di luar API v1 dengan server override root. Status implementasi berdasarkan
-    hasil pengujian lokal yang dikonfirmasi BE; server production belum tersedia (PLANNED). Sanctum foundation,
-    API Response Helper, exception handling, validation dan CORS telah diuji; Authentication API dan semua modul
-    bisnis masih DRAFT. Contoh operasi DRAFT untuk mock FE, bukan endpoint yang sudah dapat dipanggil. Baseline
-    regression 32/32 PASS; Health Check Postman 9/9 PASS, automated 6/6 PASS. Preflight CORS OPTIONS dapat mengembalikan
-    204 tanpa body; bukan operasi bisnis baru. Respons /test merupakan pengecualian kompatibilitas tanpa envelope.
-    /up menggunakan respons bawaan Laravel. Jangan menyimpan token/password asli dalam dokumen. OpenAPI ini tidak
-    menyatakan Postman Collection sudah disinkronkan.'
+  version: 1.0.0-local
+  description: 35/35 operasi API v1 implemented-local; GET /up di luar v1. Full regression 75/75 (534 assertions);
+    syntax 87/87; MySQL runtime HTTP Kernel 16/16, rollback PASS. Production PLANNED, URL belum tersedia. Contoh
+    sintetis. Keputusan batas rentang 366 hari, aturan riwayat dan PUT opsional perlu koordinasi FE.
 servers:
 - url: http://127.0.0.1:8000/api/v1
   description: Local Postman
@@ -147,9 +139,9 @@ paths:
     post:
       tags:
       - 01 - Authentication
-      summary: '[DRAFT] Register'
+      summary: '[IMPLEMENTED LOCAL] Register'
       operationId: post_auth_register
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '201':
           description: Berhasil
@@ -228,14 +220,16 @@ paths:
               password_confirmation: EXAMPLE_PASSWORD_ONLY
               device_name: RIDEON Android
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Token Sanctum 30 hari; throttle 5 request/menit; password minimal 8 karakter maksimal 72 byte; device_name
+        opsional nullable.
   /auth/login:
     post:
       tags:
       - 01 - Authentication
-      summary: '[DRAFT] Login'
+      summary: '[IMPLEMENTED LOCAL] Login'
       operationId: post_auth_login
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -322,14 +316,15 @@ paths:
               password: EXAMPLE_PASSWORD_ONLY
               device_name: RIDEON Android
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Token Sanctum 30 hari; throttle 5 request/menit; kredensial salah 401; password maksimal 72 byte.
   /auth/logout:
     post:
       tags:
       - 01 - Authentication
-      summary: '[DRAFT] Logout'
+      summary: '[IMPLEMENTED LOCAL] Logout'
       operationId: post_auth_logout
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -410,14 +405,15 @@ paths:
                 message: Server error
                 data: null
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Cabut token aktif saja.
   /profile:
     get:
       tags:
       - 02 - Profile & Settings
-      summary: '[DRAFT] Get Profile'
+      summary: '[IMPLEMENTED LOCAL] Get Profile'
       operationId: get_profile
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -499,13 +495,13 @@ paths:
                 message: Server error
                 data: null
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
     patch:
       tags:
       - 02 - Profile & Settings
-      summary: '[DRAFT] Update Profile'
+      summary: '[IMPLEMENTED LOCAL] Update Profile'
       operationId: patch_profile
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -595,14 +591,14 @@ paths:
             example:
               name: Samshi
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
   /profile/password:
     put:
       tags:
       - 02 - Profile & Settings
-      summary: '[DRAFT] Change Password'
+      summary: '[IMPLEMENTED LOCAL] Change Password'
       operationId: put_profile_password
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -693,14 +689,15 @@ paths:
               password: EXAMPLE_PASSWORD_ONLY
               password_confirmation: EXAMPLE_PASSWORD_ONLY
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Perubahan password mencabut semua token; login ulang.
   /settings/notifications:
     get:
       tags:
       - 02 - Profile & Settings
-      summary: '[DRAFT] Get Notification Settings'
+      summary: '[IMPLEMENTED LOCAL] Get Notification Settings'
       operationId: get_settings_notifications
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -781,13 +778,13 @@ paths:
                 message: Server error
                 data: null
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
     put:
       tags:
       - 02 - Profile & Settings
-      summary: '[DRAFT] Update Notification Settings'
+      summary: '[IMPLEMENTED LOCAL] Update Notification Settings'
       operationId: put_settings_notifications
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -877,14 +874,14 @@ paths:
               service_reminder_enabled: true
               remind_before_days: 7
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
   /dashboard:
     get:
       tags:
       - 03 - Dashboard
-      summary: '[DRAFT] Dashboard'
+      summary: '[IMPLEMENTED LOCAL] Dashboard'
       operationId: get_dashboard
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -1023,14 +1020,16 @@ paths:
           format: date
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Kedua tanggal wajib jika salah satu dikirim; default hari ini WIB. Rentang maksimal 366 hari inklusif (422
+        jika melebihi; keputusan sementara). Grafik 7 hari berakhir end_date; recent_transactions maksimal 5.
   /incomes:
     get:
       tags:
       - 04 - Income Tracker
-      summary: '[DRAFT] List Income'
+      summary: '[IMPLEMENTED LOCAL] List Income'
       operationId: get_incomes
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -1177,13 +1176,13 @@ paths:
           - other
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
     post:
       tags:
       - 04 - Income Tracker
-      summary: '[DRAFT] Create Income'
+      summary: '[IMPLEMENTED LOCAL] Create Income'
       operationId: post_incomes
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '201':
           description: Berhasil
@@ -1281,14 +1280,14 @@ paths:
               income_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
   /incomes/{id}:
     get:
       tags:
       - 04 - Income Tracker
-      summary: '[DRAFT] Get Income'
+      summary: '[IMPLEMENTED LOCAL] Get Income'
       operationId: get_incomes_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -1392,13 +1391,14 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Field opsional tip_amount dan description tidak berubah jika tidak dikirim saat PUT.
     put:
       tags:
       - 04 - Income Tracker
-      summary: '[DRAFT] Update Income'
+      summary: '[IMPLEMENTED LOCAL] Update Income'
       operationId: put_incomes_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -1514,13 +1514,14 @@ paths:
               income_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Field opsional tip_amount dan description tidak berubah jika tidak dikirim saat PUT.
     delete:
       tags:
       - 04 - Income Tracker
-      summary: '[DRAFT] Delete Income'
+      summary: '[IMPLEMENTED LOCAL] Delete Income'
       operationId: delete_incomes_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -1619,14 +1620,15 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Field opsional tip_amount dan description tidak berubah jika tidak dikirim saat PUT.
   /expense-categories:
     get:
       tags:
       - 05 - Expense Tracker
-      summary: '[DRAFT] List Expense Categories'
+      summary: '[IMPLEMENTED LOCAL] List Expense Categories'
       operationId: get_expense_categories
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -1740,14 +1742,14 @@ paths:
           default: 20
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
   /expenses:
     get:
       tags:
       - 05 - Expense Tracker
-      summary: '[DRAFT] List Expense'
+      summary: '[IMPLEMENTED LOCAL] List Expense'
       operationId: get_expenses
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -1891,13 +1893,13 @@ paths:
           minimum: 1
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
     post:
       tags:
       - 05 - Expense Tracker
-      summary: '[DRAFT] Create Expense'
+      summary: '[IMPLEMENTED LOCAL] Create Expense'
       operationId: post_expenses
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '201':
           description: Berhasil
@@ -1996,14 +1998,14 @@ paths:
               expense_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
   /expenses/{id}:
     get:
       tags:
       - 05 - Expense Tracker
-      summary: '[DRAFT] Get Expense'
+      summary: '[IMPLEMENTED LOCAL] Get Expense'
       operationId: get_expenses_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -2109,13 +2111,14 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Field opsional description tidak berubah jika tidak dikirim saat PUT.
     put:
       tags:
       - 05 - Expense Tracker
-      summary: '[DRAFT] Update Expense'
+      summary: '[IMPLEMENTED LOCAL] Update Expense'
       operationId: put_expenses_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -2232,13 +2235,14 @@ paths:
               expense_date: '2026-12-22'
               description: Catatan contoh
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Field opsional description tidak berubah jika tidak dikirim saat PUT.
     delete:
       tags:
       - 05 - Expense Tracker
-      summary: '[DRAFT] Delete Expense'
+      summary: '[IMPLEMENTED LOCAL] Delete Expense'
       operationId: delete_expenses_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -2337,14 +2341,15 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Field opsional description tidak berubah jika tidak dikirim saat PUT.
   /vehicles:
     get:
       tags:
       - 06 - Vehicle Management
-      summary: '[DRAFT] List Vehicle'
+      summary: '[IMPLEMENTED LOCAL] List Vehicle'
       operationId: get_vehicles
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -2460,13 +2465,14 @@ paths:
           default: 20
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Nomor polisi uppercase, unik per akun; production_year bila diisi 1900 sampai tahun berjalan.
     post:
       tags:
       - 06 - Vehicle Management
-      summary: '[DRAFT] Create Vehicle'
+      summary: '[IMPLEMENTED LOCAL] Create Vehicle'
       operationId: post_vehicles
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '201':
           description: Berhasil
@@ -2561,14 +2567,15 @@ paths:
               plate_number: D 0000 XX
               production_year: 2023
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Nomor polisi uppercase, unik per akun; production_year bila diisi 1900 sampai tahun berjalan.
   /vehicles/{id}:
     get:
       tags:
       - 06 - Vehicle Management
-      summary: '[DRAFT] Get Vehicle'
+      summary: '[IMPLEMENTED LOCAL] Get Vehicle'
       operationId: get_vehicles_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -2670,13 +2677,14 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Penghapusan ditolak 422 bila masih ada pengingat servis; field opsional yang tidak dikirim saat PUT dipertahankan.
     put:
       tags:
       - 06 - Vehicle Management
-      summary: '[DRAFT] Update Vehicle'
+      summary: '[IMPLEMENTED LOCAL] Update Vehicle'
       operationId: put_vehicles_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -2789,13 +2797,14 @@ paths:
               plate_number: D 0000 XX
               production_year: 2023
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Penghapusan ditolak 422 bila masih ada pengingat servis; field opsional yang tidak dikirim saat PUT dipertahankan.
     delete:
       tags:
       - 06 - Vehicle Management
-      summary: '[DRAFT] Delete Vehicle'
+      summary: '[IMPLEMENTED LOCAL] Delete Vehicle'
       operationId: delete_vehicles_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -2894,14 +2903,15 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Penghapusan ditolak 422 bila masih ada pengingat servis; field opsional yang tidak dikirim saat PUT dipertahankan.
   /service-reminders:
     get:
       tags:
       - 07 - Service Reminder
-      summary: '[DRAFT] List ServiceReminder'
+      summary: '[IMPLEMENTED LOCAL] List ServiceReminder'
       operationId: get_service_reminders
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -3041,13 +3051,15 @@ paths:
           - overdue
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Filter status berdasarkan tanggal WIB dan remind_before_days; last_service_date maksimal hari ini, vehicle_id
+        harus milik akun (422 jika tidak valid).
     post:
       tags:
       - 07 - Service Reminder
-      summary: '[DRAFT] Create ServiceReminder'
+      summary: '[IMPLEMENTED LOCAL] Create ServiceReminder'
       operationId: post_service_reminders
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '201':
           description: Berhasil
@@ -3147,14 +3159,16 @@ paths:
               interval_months: 3
               notes: Catatan contoh
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Filter status berdasarkan tanggal WIB dan remind_before_days; last_service_date maksimal hari ini, vehicle_id
+        harus milik akun (422 jika tidak valid).
   /service-reminders/{id}:
     get:
       tags:
       - 07 - Service Reminder
-      summary: '[DRAFT] Get ServiceReminder'
+      summary: '[IMPLEMENTED LOCAL] Get ServiceReminder'
       operationId: get_service_reminders_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -3260,13 +3274,15 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Pengingat dengan riwayat tidak boleh dipindah kendaraan, dihapus atau diberi tanggal terakhir sebelum riwayat
+        terbaru; field notes opsional dipertahankan jika tidak dikirim.
     put:
       tags:
       - 07 - Service Reminder
-      summary: '[DRAFT] Update ServiceReminder'
+      summary: '[IMPLEMENTED LOCAL] Update ServiceReminder'
       operationId: put_service_reminders_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -3384,13 +3400,15 @@ paths:
               interval_months: 3
               notes: Catatan contoh
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Pengingat dengan riwayat tidak boleh dipindah kendaraan, dihapus atau diberi tanggal terakhir sebelum riwayat
+        terbaru; field notes opsional dipertahankan jika tidak dikirim.
     delete:
       tags:
       - 07 - Service Reminder
-      summary: '[DRAFT] Delete ServiceReminder'
+      summary: '[IMPLEMENTED LOCAL] Delete ServiceReminder'
       operationId: delete_service_reminders_id
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -3489,14 +3507,16 @@ paths:
           example: 1
           minimum: 1
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Pengingat dengan riwayat tidak boleh dipindah kendaraan, dihapus atau diberi tanggal terakhir sebelum riwayat
+        terbaru; field notes opsional dipertahankan jika tidak dikirim.
   /service-reminders/{id}/complete:
     post:
       tags:
       - 07 - Service Reminder
-      summary: '[DRAFT] Complete Service'
+      summary: '[IMPLEMENTED LOCAL] Complete Service'
       operationId: post_service_reminders_id_complete
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -3611,14 +3631,16 @@ paths:
               service_date: '2026-12-22'
               notes: Catatan contoh
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        Tanggal sama boleh untuk complete pertama, duplicate complete tanggal sama ditolak 422; tidak lebih awal
+        dari last_service_date dan tidak melewati hari ini.
   /service-reminders/{id}/history:
     get:
       tags:
       - 07 - Service Reminder
-      summary: '[DRAFT] Service History'
+      summary: '[IMPLEMENTED LOCAL] Service History'
       operationId: get_service_reminders_id_history
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -3751,14 +3773,14 @@ paths:
           default: 20
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: 'Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi. '
   /reports:
     get:
       tags:
       - 08 - Financial Report
-      summary: '[DRAFT] Financial Report'
+      summary: '[IMPLEMENTED LOCAL] Financial Report'
       operationId: get_reports
-      x-implementation-status: draft
+      x-implementation-status: implemented-local
       responses:
         '200':
           description: Berhasil
@@ -3887,14 +3909,16 @@ paths:
           format: date
         description: ''
       x-api-scope: v1
-      description: 'DRAFT — contoh kontrak untuk mock frontend; endpoint bisnis belum diimplementasikan. '
+      description: Diimplementasikan dan diuji secara lokal. Contoh response sintetis; production belum diverifikasi.
+        daily/weekly/monthly menggunakan date (default hari ini WIB); custom menggunakan start_date/end_date, rentang
+        maksimal 366 hari inklusif (422 jika melebihi; keputusan sementara).
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
-      description: Laravel Sanctum personal access token, bukan JWT. Fondasi Sanctum tersedia lokal; issuance/revocation
-        dan endpoint private bisnis masih DRAFT.
+      description: Laravel Sanctum personal access token, bukan JWT. Token berlaku 30 hari; logout mencabut token
+        aktif, perubahan password mencabut semua token. Tidak ada refresh token v1.
   schemas:
     User:
       type: object
@@ -3928,13 +3952,15 @@ components:
         password:
           type: string
           example: EXAMPLE_PASSWORD_ONLY
-          minLength: 8
+          minLength: 1
           maxLength: 72
           format: password
+          description: Maksimum 72 byte untuk password yang divalidasi; batas karakter OpenAPI bukan ukuran byte.
         device_name:
           type: string
           example: RIDEON Android
           maxLength: 100
+          nullable: true
       required:
       - email
       - password
@@ -3957,16 +3983,19 @@ components:
           minLength: 8
           maxLength: 72
           format: password
+          description: Maksimum 72 byte untuk password yang divalidasi; batas karakter OpenAPI bukan ukuran byte.
         password_confirmation:
           type: string
           example: EXAMPLE_PASSWORD_ONLY
           minLength: 8
           maxLength: 72
           format: password
+          description: Maksimum 72 byte untuk password yang divalidasi; batas karakter OpenAPI bukan ukuran byte.
         device_name:
           type: string
           example: RIDEON Android
           maxLength: 100
+          nullable: true
       required:
       - name
       - email
@@ -4011,21 +4040,24 @@ components:
         current_password:
           type: string
           example: EXAMPLE_PASSWORD_ONLY
-          minLength: 8
+          minLength: 1
           maxLength: 72
           format: password
+          description: Maksimum 72 byte untuk password yang divalidasi; batas karakter OpenAPI bukan ukuran byte.
         password:
           type: string
           example: EXAMPLE_PASSWORD_ONLY
           minLength: 8
           maxLength: 72
           format: password
+          description: Maksimum 72 byte untuk password yang divalidasi; batas karakter OpenAPI bukan ukuran byte.
         password_confirmation:
           type: string
           example: EXAMPLE_PASSWORD_ONLY
           minLength: 8
           maxLength: 72
           format: password
+          description: Maksimum 72 byte untuk password yang divalidasi; batas karakter OpenAPI bukan ukuran byte.
       required:
       - current_password
       - password
@@ -4059,7 +4091,7 @@ components:
         order_amount:
           type: string
           example: '150000.00'
-          pattern: ^\d{1,13}\.\d{2}$
+          pattern: ^(?!0+\.00$)\d{1,13}\.\d{2}$
           description: Nominal IDR, string desimal 2 digit; tanpa floating point.
         tip_amount:
           type: string
@@ -4154,7 +4186,7 @@ components:
         amount:
           type: string
           example: '35000.00'
-          pattern: ^\d{1,13}\.\d{2}$
+          pattern: ^(?!0+\.00$)\d{1,13}\.\d{2}$
           description: Nominal IDR, string desimal 2 digit; tanpa floating point.
         expense_date:
           type: string
@@ -4223,6 +4255,7 @@ components:
           example: 2023
           minimum: 1900
           nullable: true
+          description: Minimum 1900, maksimum tahun berjalan WIB.
       required:
       - brand
       - model
@@ -4272,6 +4305,7 @@ components:
           type: string
           example: '2026-12-22'
           format: date
+          description: Tidak boleh lebih dari hari ini WIB.
         interval_months:
           type: integer
           example: 3
@@ -4348,6 +4382,8 @@ components:
           type: string
           example: '2026-12-22'
           format: date
+          description: Tidak lebih awal dari last_service_date, tidak melebihi hari ini WIB, dan tidak duplikat
+            pada pengingat yang sama.
         notes:
           type: string
           example: Catatan contoh
@@ -4490,7 +4526,7 @@ components:
         amount:
           type: string
           example: '165000.00'
-          pattern: ^\d{1,13}\.\d{2}$
+          pattern: ^\d{1,14}\.\d{2}$
           description: Nominal IDR, string desimal 2 digit; tanpa floating point.
         description:
           type: string
@@ -4694,8 +4730,8 @@ components:
       additionalProperties: false
 x-implementation-counts:
   v1-operations: 35
-  v1-implemented-local: 2
-  v1-draft: 33
+  v1-implemented-local: 35
+  v1-draft: 0
   outside-v1-operations: 1
 x-production-status: planned
 x-architecture-baseline:
@@ -4732,3 +4768,9 @@ x-cors-local:
   environment-variable: CORS_ALLOWED_ORIGINS
   description: Whitelist lokal. Origin yang ditolak tidak memperoleh Access-Control-Allow-Origin; status HTTP tidak
     harus 403. Origin production menunggu deployment.
+x-functional-baseline:
+  automated-tests-passed: 75
+  assertions: 534
+  mysql-runtime-passed: 16
+  php-syntax-passed: 87
+  rollback: pass
