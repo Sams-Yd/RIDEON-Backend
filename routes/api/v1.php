@@ -20,3 +20,6 @@ require __DIR__.'/v1/auth.php';
 
 // Route transaksi keuangan
 require __DIR__.'/v1/transactions.php';
+
+// Route kendaraan, servis dan notifikasi
+require __DIR__.'/v1/vehicles.php';
