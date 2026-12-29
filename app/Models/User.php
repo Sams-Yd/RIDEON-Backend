@@ -3,34 +3,60 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    // Mengaktifkan autentikasi menggunakan token API
+    // Trait autentikasi API, factory dan notifikasi
     use HasApiTokens, HasFactory, Notifiable;
 
-    // Field yang dapat diisi melalui aplikasi
+    // Atribut yang dapat diisi secara massal
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
 
-    // Menyembunyikan data sensitif dari response API
+    // Atribut yang disembunyikan dari response
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    // Mengatur tipe data atribut pengguna
+    // Konversi tipe data atribut
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // Relasi pengguna dengan pendapatan
+    public function incomes(): HasMany
+    {
+        return $this->hasMany(Income::class);
+    }
+
+    // Relasi pengguna dengan pengeluaran
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    // Relasi pengguna dengan kendaraan
+    public function vehicles(): HasMany
+    {
+        return $this->hasMany(Vehicle::class);
+    }
+
+    // Relasi pengguna dengan preferensi notifikasi
+    public function notificationSetting(): HasOne
+    {
+        return $this->hasOne(NotificationSetting::class);
     }
 }
