@@ -14,3 +14,6 @@ Route::get('/test', function () {
 // Endpoint pemeriksaan kondisi layanan backend
 Route::get('/health', [SystemController::class, 'health'])
     ->name('health');
+
+// Route authentication dan profile
+require __DIR__.'/v1/auth.php';
